@@ -1,0 +1,23 @@
+# Simulation executables
+sim*
+a.out
+*.o
+*.vvp
+ro_model_test
+
+# Waveform files
+*.vcd
+
+# Simulation and lint reports
+debug_*.txt
+lint*.txt
+output*.txt
+margin*.txt
+final_*.txt
+regression_*.txt
+simulation-output.txt
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
