@@ -1,99 +1,194 @@
 # Adaptive Multi-Service Shared RO-PUF Architecture
 
-A Verilog-based hardware security project exploring a shared Ring Oscillator Physical Unclonable Function (RO-PUF).
+A Verilog-based Ring Oscillator Physical Unclonable Function (RO-PUF) architecture with challenge-based response generation, reliability checks, and authentication.
 
-# RO-PUF Authentication
+## 1. Project Overview
 
-The current verified implementation focuses on RO-PUF response generation and authentication.
+Physical Unclonable Functions (PUFs) use manufacturing variations in integrated circuits to generate device-specific responses. These responses can support hardware authentication and security applications.
 
-### Architecture Features
+This project explores an **Adaptive Multi-Service Shared PUF Architecture**, with Phase 1 focused on implementing and verifying a behavioral Ring Oscillator PUF (RO-PUF) and its authentication mechanism.
 
-- 16 behavioral ring oscillator models
-- 8 challenge-controlled RO pairs
-- 3-bit challenge input
-- 8-bit response generation
-- Counter-based frequency measurement
-- Adaptive threshold comparison (10% margin)
-- Tie detection and near-equal response rejection
-- Retry handling
-- Golden-response comparison
-- Hamming-distance calculation
-- Authentication decision
+The architecture uses ring oscillator frequency comparisons to generate an 8-bit response based on a 3-bit challenge.
 
-## Verified Simulation Results
+## 2. Project Objectives
+
+- Design a behavioral Ring Oscillator PUF using Verilog.
+- Implement challenge-controlled oscillator pair selection.
+- Generate an 8-bit PUF response.
+- Detect ties and near-equal frequency measurements.
+- Implement a response validation and authentication mechanism.
+- Verify repeatability, reset recovery, and rejection of incorrect responses.
+- Evaluate the design using simulation and lint tools.
+
+## 3. Architecture
+
+### High-Level Architecture
+
+```mermaid
+flowchart TD
+    A[3-bit Challenge] --> B[Challenge Decoder]
+    B --> C[16 Ring Oscillator Models]
+    C --> D[8 Oscillator Pairs]
+    D --> E[Frequency Measurement]
+    E --> F[Comparison and Decision Logic]
+    F --> G[Tie and Near-Equal Detection]
+    G --> H[8-bit Response Generation]
+    H --> I[Response Validation]
+    I --> J[Authentication Result]
+```
+
+### Main Design Blocks
+
+| Block | Description |
+|---|---|
+| Ring Oscillator Models | Behavioral oscillator models with configurable delay |
+| Challenge Decoder | Selects oscillator pairs based on the challenge |
+| Frequency Measurement | Measures oscillator activity during the measurement window |
+| Comparator | Compares the measured oscillator counts |
+| Tie Detection | Identifies equal frequency measurements |
+| Near-Equal Detection | Identifies measurements within the configured margin |
+| Response Generator | Generates the 8-bit PUF response |
+| Authenticator | Compares the generated response against the golden reference |
+
+## 4. Design Specifications
+
+| Parameter | Configuration |
+|---|---|
+| HDL | Verilog |
+| Ring Oscillator Models | 16 |
+| Oscillator Pairs | 8 |
+| Challenge Width | 3 bits |
+| Response Width | 8 bits |
+| Measurement Cycles | 21 |
+| Margin Percentage | 10% |
+| Maximum Retries | 2 |
+| Simulation Method | Behavioral RTL simulation |
+
+## 5. Authentication Workflow
+
+1. Apply a challenge to the RO-PUF architecture.
+2. Select the corresponding oscillator pairs.
+3. Measure the oscillator activity.
+4. Compare the measured counts.
+5. Identify ties and near-equal measurements.
+6. Generate the PUF response and associated status masks.
+7. Compare the generated response against the golden response.
+8. Authenticate when the response and validation conditions match.
+
+## 6. Verification and Test Scenarios
+
+The testbench verifies the following:
+
+| Test | Verification |
+|---|---|
+| Reset Test | Checks initial output and status signals |
+| Repeatability | Checks consistency across repeated runs |
+| Busy Protection | Checks rejection of additional start requests while busy |
+| Reset Recovery | Checks operation after reset during an active run |
+| Golden Response | Checks acceptance of the correct response |
+| Bit-Flip Rejection | Checks rejection of incorrect responses |
+| Mask Validation | Checks valid, tie, and near-equal masks |
+| Clone Rejection | Checks rejection of an incorrect or blank response |
+
+## 7. Final Verified Simulation Results
+
+### Main Regression — 10% Margin
+
+| Parameter | Verified Result |
+|---|---|
+| Golden Response | `10100010` |
+| Generated Response | `10100010` |
+| Valid Mask | `11110011` |
+| Tie Mask | `00001000` |
+| Near-Equal Mask | `00000100` |
+| Hamming Distance | `0` |
+| Challenge Mismatches | `0` |
+| Test Failures | `0` |
+| Early Authentication Flags | `0` |
+| Overall Regression | PASS |
+
+### Repeatability Results
 
 | Metric | Result |
+|---|---:|
+| Accuracy | 100% |
+| Repeatability | 100% |
+| Authentication Efficiency | 100% |
+
+### Additional Verification
+
+- Correct golden response accepted.
+- Incorrect responses rejected.
+- One-bit, three-bit, and all-bit response modifications rejected.
+- Incorrect validation masks rejected.
+- Reset recovery verified.
+- Busy protection verified.
+
+## 8. Simulation Evidence
+
+The following verification evidence is maintained in the `results/` directory.
+
+| File | Description |
 |---|---|
-| Golden response | `10100010` |
-| Valid mask | `11110011` |
-| Tie mask | `00001000` |
-| Near-equal mask | `00000100` |
-| Hamming distance | 0 |
-| Regression | PASS |
-| Authentication | PASS |
+| `regression_10percent.txt` | Final 10% margin regression log |
+| `regression_5percent_backup.txt` | Backup 5% margin regression log |
+| `lint_final_cleanup.txt` | Final Verilator lint report |
+| `waveform.png` | Simulation waveform screenshot |
 
-All eight challenge cases and the implemented regression tests passed.
+### Evidence Links
 
-## Simulation Evidence
+- [Final 10% Margin Regression](results/regression_10percent.txt)
+- [5% Margin Backup Regression](results/regression_5percent_backup.txt)
+- [Final Verilator Lint Report](results/lint_final_cleanup.txt)
+- [Simulation Waveform](results/waveform.png)
 
-The project includes simulation and lint evidence:
+## 9. Tools and Technologies
 
-- [Final 10% margin regression report](results/regression_10percent.txt)
-- [5% margin backup regression report](results/regression_5percent_backup.txt)
-- [Final Verilator lint report](results/lint_final_cleanup.txt)
-- [Simulation waveform](results/waveform.png)
-
-- [Final regression report](results/regression_10percent.txt)
-- [Simulation waveform](results/waveform.png)
-
-## Project Files
-
-- `ropuf.v` — RO-PUF RTL implementation
-- `ropuf_tb.v` — Verification testbench
-- `.gitignore` — Excludes generated simulation files
-
-## Tools
-
-- Verilog
+- Verilog HDL
 - Icarus Verilog
+- Verilator
 - GTKWave
-- WSL / Ubuntu
 - OSS CAD Suite
+- Visual Studio Code
+- Git and GitHub
+- Ubuntu Linux
 
-## Run Simulation
+## 10. Project Limitations
 
-Compile:
+This Phase 1 implementation uses behavioral ring oscillator models with simulation delays.
 
-```bash
-iverilog -g2012 -Wall -s tb_ro_puf_auth_top -o sim ropuf.v ropuf_tb.v
+Therefore, the simulation demonstrates the RTL architecture and its verification behavior. It does not establish physical silicon PUF uniqueness, fabrication-dependent entropy, or measured hardware reliability.
+
+FPGA/ASIC implementation, physical characterization, and hardware-based PUF evaluation are future work.
+
+## 11. Future Enhancements
+
+- Physical implementation and evaluation of the RO-PUF.
+- Inter-device uniqueness and intra-device reliability analysis.
+- PUF-based key generation.
+- True random number generation (TRNG) integration.
+- Shared multi-service PUF architecture.
+- Hardware authentication and security evaluation.
+
+## 12. Repository Structure
+
+```text
+Adaptive-Multiservice-RO-PUF-Architecture/
+│
+├── final_ro_puf_8bit.v
+├── tb_ro_puf_auth_top.v
+├── README.md
+│
+└── results/
+    ├── regression_10percent.txt
+    ├── regression_5percent_backup.txt
+    ├── lint_final_cleanup.txt
+    └── waveform.png
 ```
 
-Run:
+-----
+Project Area: Digital VLSI Design | Hardware Security | Physical Unclonable Functions
 
-```bash
-vvp sim
-```
+----
 
-View waveform:
-
-```bash
-gtkwave ro_puf_auth_top.vcd
-```
-
-## Important Implementation Note
-
-The ring oscillators are behavioral delay-based simulation models. The results verify the implemented measurement, comparison, retry, validity, and authentication logic under modeled conditions.
-
-They do not establish physical uniqueness, silicon reliability, or fabricated FPGA/ASIC validation. Physical implementation requires technology-specific design and hardware measurements.
-
-## Future Scope
-
-The broader architecture aims to extend the shared entropy source toward cryptographic key generation and TRNG services. These remain future extensions unless separately implemented and verified.
-
-## Contributors
-
-Add project team members and public profile links here.
-
-## License
-
-Choose a license after confirming ownership and permission from the project team or institution.
+*This repository documents Phase 1 of the Adaptive Multi-Service Shared RO-PUF Architecture.*
