@@ -21,3 +21,10 @@ simulation-output.txt
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Publish selected final project evidence
+!results/
+!results/regression_10percent.txt
+!results/regression_5percent_backup.txt
+!results/lint_final_cleanup.txt
+!results/waveform.png

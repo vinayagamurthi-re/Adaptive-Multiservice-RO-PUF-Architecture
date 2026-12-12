@@ -1,0 +1,123 @@
+VCD info: dumpfile ro_puf_auth_top.vcd opened for output.
+
+============================================================
+         8-BIT ROBUST RO-PUF COMPLETE TEST
+============================================================
+
+TEST 1 : CHALLENGE 000
+CHALLENGE = 000 | A = 53 | B = 35 | D = 18 | T = 2 | RESPONSE = 1 | VALID = 1 | TIE = 0 | NEAR_EQUAL = 0 | RETRY = 0
+TEST 2 : CHALLENGE 001
+CHALLENGE = 001 | A = 35 | B = 53 | D = 18 | T = 2 | RESPONSE = 0 | VALID = 1 | TIE = 0 | NEAR_EQUAL = 0 | RETRY = 0
+TEST 3 : CHALLENGE 010
+CHALLENGE = 010 | A = 53 | B = 35 | D = 18 | T = 2 | RESPONSE = 1 | VALID = 1 | TIE = 0 | NEAR_EQUAL = 0 | RETRY = 0
+TEST 4 : CHALLENGE 011
+CHALLENGE = 011 | A = 35 | B = 53 | D = 18 | T = 2 | RESPONSE = 0 | VALID = 1 | TIE = 0 | NEAR_EQUAL = 0 | RETRY = 0
+TEST 5 : CHALLENGE 100
+NOTE : RO8 == RO9
+CHALLENGE = 100 | A = 53 | B = 53 | D = 0 | T = 2 | RESPONSE = 0 | VALID = 0 | TIE = 1 | NEAR_EQUAL = 0 | RETRY = 2
+TEST 6 : CHALLENGE 101
+NOTE : RO10 / RO11 DIFFERENCE = 3 (ABOVE THRESHOLD)
+CHALLENGE = 101 | A = 53 | B = 50 | D = 3 | T = 2 | RESPONSE = 1 | VALID = 1 | TIE = 0 | NEAR_EQUAL = 0 | RETRY = 0
+TEST 7 : CHALLENGE 110
+CHALLENGE = 110 | A = 53 | B = 35 | D = 18 | T = 2 | RESPONSE = 1 | VALID = 1 | TIE = 0 | NEAR_EQUAL = 0 | RETRY = 0
+TEST 8 : CHALLENGE 111
+CHALLENGE = 111 | A = 35 | B = 53 | D = 18 | T = 2 | RESPONSE = 0 | VALID = 1 | TIE = 0 | NEAR_EQUAL = 0 | RETRY = 0
+
+------------------------------------------------------------
+RESPONSE BITS    = 10100110
+VALID MASK       = 11110111
+TIE MASK         = 00001000
+NEAR-EQUAL MASK  = 00000000
+------------------------------------------------------------
+
+EXPECTED:
+
+000 -> RESPONSE 1 -> VALID
+001 -> RESPONSE 0 -> VALID
+010 -> RESPONSE 1 -> VALID
+011 -> RESPONSE 0 -> VALID
+100 -> INVALID    -> A == B
+101 -> RESPONSE 1 -> VALID
+110 -> RESPONSE 1 -> VALID
+111 -> RESPONSE 0 -> VALID
+
+EXPECTED VALID MASK      = 11110111
+EXPECTED TIE MASK        = 00001000
+EXPECTED NEAR-EQUAL MASK = 00000000
+
+AUTHENTICATION CHECK
+--------------------
+Golden Response    = 10100110
+Generated Response = 10100110
+XOR Difference     = 00000000
+Hamming Distance   = 0
+Accuracy           = 100.00 %
+Reliability        = 100.00 %
+Efficiency         = 100.00 %
+DEVICE AUTHENTICATED
+
+
+RESULT = PASS
+
+============================================================
+         8-BIT ROBUST RO-PUF TEST COMPLETED
+============================================================
+
+============================================================
+         ADDITIONAL SYSTEM TESTS
+============================================================
+
+SYS TEST A : Reset state
+[PASS] busy, auth_done, masks and authenticated all 0
+
+SYS TEST B : Repeatability (10 runs)
+Accuracy    = 100.00 %   (average bits matching golden)
+Reliability = 100.00 %   (runs identical to the first run)
+Efficiency  = 100.00 %   (runs authenticated)
+[PASS] accuracy, reliability, efficiency all 100%
+
+SYS TEST C : Extra start_auth while busy is ignored
+[PASS] DUT is busy before the extra start
+[PASS] 8 challenges, golden response, authenticated
+
+SYS TEST D : Reset in the middle of a run, then recover
+[PASS] DUT is busy before reset
+[PASS] reset clears busy, auth_done and masks
+[PASS] clean run after reset authenticates
+
+SYS TEST E : Authenticator rejects wrong / cloned responses
+[PASS] golden response accepted (authenticated = 1, HD = 0)
+[PASS] 1-bit flip rejected (authenticated = 0, HD = 1)
+[PASS] 3-bit flip rejected (authenticated = 0, HD = 3)
+[PASS] all bits flipped rejected (HD = 8) (authenticated = 0, HD = 8)
+[PASS] wrong valid_mask rejected (authenticated = 0, HD = 0)
+[PASS] wrong tie_mask rejected (authenticated = 0, HD = 0)
+[PASS] wrong near_equal_mask rejected (authenticated = 0, HD = 0)
+[PASS] all-zero (blank clone) rejected (authenticated = 0, HD = 4)
+
+============================================================
+              FINAL AUTHENTICATION SUMMARY
+============================================================
+RO-PUF GENERATION       : PASS
+CHALLENGE VALIDATION    : PASS
+TIE DETECTION           : PASS
+NEAR-EQUAL DETECTION    : PASS
+AUTHENTICATOR CHECK     : PASS
+REPEATABILITY           : PASS
+BUSY PROTECTION         : PASS
+RESET RECOVERY          : PASS
+CLONE / ERROR REJECTION : PASS
+RESET INITIAL STATE     : PASS
+------------------------------------------------------------
+GOLDEN RESPONSE         : 10100110
+GENERATED RESPONSE      : 10100110
+HAMMING DISTANCE        : 0
+------------------------------------------------------------
+AUTHENTICATION STATUS   : PASS
+per-challenge mismatches  : 0
+test failures             : 0
+early-authenticated flags : 0
+OVERALL REGRESSION      : PASS
+============================================================
+
+ropuf_tb.v:560: $finish called at 39098000 (1ps)

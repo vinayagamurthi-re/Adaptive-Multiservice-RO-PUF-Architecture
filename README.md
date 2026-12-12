@@ -34,6 +34,18 @@ The current verified implementation focuses on RO-PUF response generation and au
 
 All eight challenge cases and the implemented regression tests passed.
 
+## Simulation Evidence
+
+The project includes simulation and lint evidence:
+
+- [Final 10% margin regression report](results/regression_10percent.txt)
+- [5% margin backup regression report](results/regression_5percent_backup.txt)
+- [Final Verilator lint report](results/lint_final_cleanup.txt)
+- [Simulation waveform](results/waveform.png)
+
+- [Final regression report](results/regression_10percent.txt)
+- [Simulation waveform](results/waveform.png)
+
 ## Project Files
 
 - `ropuf.v` — RO-PUF RTL implementation
