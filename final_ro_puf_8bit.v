@@ -401,6 +401,7 @@ endmodule
 // ============================================================
 // SUPPORTING MODULE : RO MODEL (simulation only)
 // ============================================================
+/* verilator lint_off DECLFILENAME */
 module ro_model #(
     parameter HALF_PERIOD = 2
 )(
@@ -421,7 +422,7 @@ module ro_model #(
         end
     end
 endmodule
-
+/* verilator lint_on DECLFILENAME */
 // ============================================================
 // AUTHENTICATOR
 // ============================================================

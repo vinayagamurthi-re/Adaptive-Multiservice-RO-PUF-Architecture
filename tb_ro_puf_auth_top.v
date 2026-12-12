@@ -139,10 +139,10 @@ localparam [7:0] EXP_NEAR_MASK   = 8'b00000100;
     // ------------------------------------------------------------------------
     // Expected per-challenge values
     // ------------------------------------------------------------------------
-    reg [15:0] exp_a     [0:7];
-    reg [15:0] exp_b     [0:7];
-    reg [15:0] exp_d     [0:7];
-    reg [15:0] exp_t     [0:7];
+    reg [FREQ_COUNTER_WIDTH-1:0] exp_a [0:7];
+reg [FREQ_COUNTER_WIDTH-1:0] exp_b [0:7];
+reg [FREQ_COUNTER_WIDTH-1:0] exp_d [0:7];
+reg [FREQ_COUNTER_WIDTH-1:0] exp_t [0:7];
     reg        exp_resp  [0:7];
     reg        exp_valid [0:7];
     reg        exp_tie   [0:7];
@@ -151,7 +151,7 @@ localparam [7:0] EXP_NEAR_MASK   = 8'b00000100;
 
     task set_exp;
         input [2:0]  ch;
-        input [15:0] a, b, d, t;
+        input [FREQ_COUNTER_WIDTH-1:0] a, b, d, t;
         input        r, v, ti, ne;
         input [1:0]  rt;
         begin
@@ -204,6 +204,7 @@ set_exp(7, 35, 53, 18, 5, 0, 1, 0, 0, 0);          // strong A < B
     // ------------------------------------------------------------------------
     // Per-challenge monitor : prints (in the original format) and checks
     // ------------------------------------------------------------------------
+  /* verilator lint_off BLKSEQ */
     always @(posedge clk) begin
         if (bit_done) begin
             bit_count = bit_count + 1;
@@ -242,7 +243,7 @@ set_exp(7, 35, 53, 18, 5, 0, 1, 0, 0, 0);          // strong A < B
             early_errors = early_errors + 1;
         end
     end
-
+  /* verilator lint_on BLKSEQ */
     // ------------------------------------------------------------------------
     // Helper tasks
     // ------------------------------------------------------------------------
